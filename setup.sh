@@ -38,6 +38,15 @@ if [[ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]]; then
 	git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
 fi
 
+# Install CLI tools used by .zshrc (starship prompt, pyenv)
+if [[ "$machine" == "Mac" ]]; then
+	command -v starship >/dev/null || brew install starship
+	command -v pyenv    >/dev/null || brew install pyenv
+elif [[ "$machine" == "Linux" ]]; then
+	command -v starship >/dev/null || sh -c "$(curl -fsSL https://starship.rs/install.sh)" -- --yes
+	command -v pyenv    >/dev/null || curl -fsSL https://pyenv.run | bash
+fi
+
 # Symlink shell dotfiles into $HOME (overwrite existing)
 for f in .zshrc .zprofile .bashrc; do
 	ln -sf "$DOTFILES_DIR/$f" "$HOME_DIR/$f"
