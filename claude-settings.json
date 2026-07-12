@@ -1,4 +1,9 @@
 {
+  "env": {
+    "DISABLE_PROMPT_CACHING": "false",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "true",
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASTS": "true"
+  },
   "permissions": {
     "allow": [
       "WebSearch",
@@ -14,8 +19,15 @@
       "Bash(du:*)",
       "Bash(file:*)",
       "Bash(stat:*)",
+      "mcp__claude_ai_Atlassian__getJiraIssue",
+      "mcp__claude_ai_Atlassian__getAccessibleAtlassianResources",
+      "mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql",
+      "mcp__claude_ai_Atlassian__getVisibleJiraProjects",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
       "mcp__pencil"
-    ]
+    ],
+    "defaultMode": "default"
   },
   "hooks": {
     "SessionStart": [
@@ -62,15 +74,20 @@
     "claude-md-management@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
     "document-skills@anthropic-agent-skills": true,
-    "pm-data-analytics@pm-skills": true,
-    "pm-execution@pm-skills": true,
-    "pm-go-to-market@pm-skills": true,
-    "pm-market-research@pm-skills": true,
-    "pm-marketing-growth@pm-skills": true,
-    "pm-product-discovery@pm-skills": true,
-    "pm-product-strategy@pm-skills": true,
-    "pm-toolkit@pm-skills": true,
-    "context7@claude-plugins-official": true
+    "pm-data-analytics@pm-skills": false,
+    "pm-execution@pm-skills": false,
+    "pm-go-to-market@pm-skills": false,
+    "pm-market-research@pm-skills": false,
+    "pm-marketing-growth@pm-skills": false,
+    "pm-product-discovery@pm-skills": false,
+    "pm-product-strategy@pm-skills": false,
+    "pm-toolkit@pm-skills": false,
+    "context7@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": false,
+    "code-simplifier@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": true,
+    "atlassian@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "pm-skills": {
@@ -98,6 +115,13 @@
         "source": "github",
         "repo": "obra/superpowers-marketplace"
       }
+    },
+    "superpowers-dev": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/obra/superpowers.git"
+      }
     }
-  }
+  },
+  "effortLevel": "high"
 }

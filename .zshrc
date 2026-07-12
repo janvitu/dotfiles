@@ -31,6 +31,9 @@ export ZSH=~/.oh-my-zsh
 export ZSH_CUSTOM="$ZSH/custom"
 export ZSH_COMPLETIONS="$ZSH/completions"
 
+# Claude code
+export PATH="$HOME/.local/bin:$PATH"
+
 # Run spectrum_ls to see a list of colors zsh can easily produce and
 # which can be used in a theme
 #ZSH_SPECTRUM_TEXT=${ZSH_SPECTRUM_TEXT:-Arma virumque cano Troiae qui primus ab oris}
@@ -107,3 +110,13 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/janvitu/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/janvitu/Downloads/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/Users/janvitu/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/janvitu/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/janvitu/.local/bin:$PATH"
