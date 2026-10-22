@@ -120,3 +120,6 @@ if [ -f '/Users/janvitu/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then .
 
 # Added by Antigravity CLI installer
 export PATH="/Users/janvitu/.local/bin:$PATH"
+
+# Ollama server on the old Mac (LAN)
+export OLLAMA_HOST=http://localServer:11434
