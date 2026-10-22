@@ -23,6 +23,8 @@
 # - `CLAUDE_OUTPUT_STYLE` - Output style name
 # - `CLAUDE_MODEL_ID` - Full model identifier (e.g., "claude-sonnet-4-5-20250929")
 # - `CLAUDE_MODEL_DISPLAY_NAME` - Model display name (e.g., "Sonnet 4.5")
+# - `CLAUDE_EFFORT` - Reasoning effort level (e.g., "high"); unset if unsupported
+# - `CLAUDE_EFFORT_LOW` / `_MEDIUM` / `_HIGH` / `_XHIGH` / `_MAX` - Only the current level is set (for per-level colours)
 # - `CLAUDE_COST_RAW` - Raw cost in USD (number)
 # - `CLAUDE_TOTAL_DURATION_MS` - Total session duration in ms
 # - `CLAUDE_API_DURATION_MS` - Total API call duration in ms
@@ -166,13 +168,20 @@ if command -v jq >/dev/null 2>&1 && [ -n "$payload" ]; then
       (if .context_window.current_usage == null then "" else (.context_window.current_usage.cache_read_input_tokens // 0) end), # 21
       # Computed values (indexes 22-23)
       (.model.display_name // .model.id // ""),                     # 22 - raw_model
-      (.workspace.current_dir // .workspace.project_dir // .cwd // "") # 23 - dir
+      (.workspace.current_dir // .workspace.project_dir // .cwd // ""), # 23 - dir
+      # Effort level (index 24) - `?` keeps a malformed effort from failing the whole jq call
+      (.effort.level? // ""),                                       # 24 - effort
+      # Plan usage (indexes 25-28) - absent until the first API response of the session
+      (.rate_limits.five_hour.used_percentage? // ""),              # 25
+      (.rate_limits.five_hour.resets_at? // ""),                    # 26
+      (.rate_limits.seven_day.used_percentage? // ""),              # 27
+      (.rate_limits.seven_day.resets_at? // "")                     # 28
     ] | .[]
   ')"
 
   # Parse jq output into an array (one element per line)
   # Initialize with defaults to handle partial/failed jq output
-  values=("" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "")
+  values=("" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "")
 
   # Only parse if jq produced output
   if [ -n "$jq_output" ]; then
@@ -211,6 +220,20 @@ if command -v jq >/dev/null 2>&1 && [ -n "$payload" ]; then
   export CLAUDE_OUTPUT_TOKENS="${values[19]:-}"
   export CLAUDE_CACHE_CREATION="${values[20]:-}"
   export CLAUDE_CACHE_READ="${values[21]:-}"
+
+  # Effort is absent for models without effort support; leave unset so Starship hides it
+  # Only one CLAUDE_EFFORT_<LEVEL> is set at a time so Starship can colour each level
+  unset CLAUDE_EFFORT CLAUDE_EFFORT_LOW CLAUDE_EFFORT_MEDIUM CLAUDE_EFFORT_HIGH CLAUDE_EFFORT_XHIGH CLAUDE_EFFORT_MAX
+  if [ -n "${values[24]:-}" ]; then
+    export CLAUDE_EFFORT="${values[24]}"
+    case "$CLAUDE_EFFORT" in
+    low) export CLAUDE_EFFORT_LOW="$CLAUDE_EFFORT" ;;
+    medium) export CLAUDE_EFFORT_MEDIUM="$CLAUDE_EFFORT" ;;
+    high) export CLAUDE_EFFORT_HIGH="$CLAUDE_EFFORT" ;;
+    xhigh) export CLAUDE_EFFORT_XHIGH="$CLAUDE_EFFORT" ;;
+    max) export CLAUDE_EFFORT_MAX="$CLAUDE_EFFORT" ;;
+    esac
+  fi
 
   raw_model="${values[22]:-}"
   dir="${values[23]:-}"
@@ -255,6 +278,28 @@ if command -v jq >/dev/null 2>&1 && [ -n "$payload" ]; then
   raw_cost="${values[8]:-}"
   if [ -n "$raw_cost" ]; then
     export CLAUDE_COST="$(printf '$%.2f' "$raw_cost")"
+  fi
+
+  #
+  # Plan usage: % of the 5-hour window with the time it resets, % of the weekly window with the day and time
+  #
+  unset CLAUDE_LIMITS
+  days=(ne po út st čt pá so)
+  limits=""
+  if [ -n "${values[25]:-}" ]; then
+    limits="5h ${values[25]%.*}%"
+    if [ -n "${values[26]:-}" ]; then
+      limits="$limits ↻ $(date -r "${values[26]%.*}" +%H:%M)"
+    fi
+  fi
+  if [ -n "${values[27]:-}" ]; then
+    limits="${limits:+$limits · }týden ${values[27]%.*}%"
+    if [ -n "${values[28]:-}" ]; then
+      limits="$limits ↻ ${days[$(date -r "${values[28]%.*}" +%w)]} $(date -r "${values[28]%.*}" +%H:%M)"
+    fi
+  fi
+  if [ -n "$limits" ]; then
+    export CLAUDE_LIMITS="$limits"
   fi
 
   #
@@ -378,6 +423,12 @@ fi
 starship_args="prompt"
 if [ -n "$starship_path" ]; then
   starship_args="$starship_args --path $starship_path"
+fi
+
+# No tty here: Claude Code passes the terminal width in COLUMNS, which $fill needs to right-align the plan usage.
+# The status line row is indented by 2 columns and cut 2 short of the edge, so the prompt gets the rest.
+if [ -n "${COLUMNS:-}" ]; then
+  starship_args="$starship_args --terminal-width $((COLUMNS - 4))"
 fi
 
 # Force non-zsh-style output so we don't get %{%} markers

@@ -8,17 +8,24 @@ $directory \
 $git_branch\
 $git_status  \
 [⚡](bold yellow)\
-${env_var.CLAUDE_MODEL} \
+${env_var.CLAUDE_MODEL}\
+${env_var.CLAUDE_EFFORT_LOW}\
+${env_var.CLAUDE_EFFORT_MEDIUM}\
+${env_var.CLAUDE_EFFORT_HIGH}\
+${env_var.CLAUDE_EFFORT_XHIGH}\
+${env_var.CLAUDE_EFFORT_MAX} \
 ${env_var.CLAUDE_CONTEXT_NORMAL}\
 ${env_var.CLAUDE_CONTEXT_WARNING}\
 ${env_var.CLAUDE_CONTEXT_DANGER}\
 ${env_var.CLAUDE_TOKENS}\
+$fill\
+${env_var.CLAUDE_LIMITS}\
 ${env_var.CLAUDE_TASK_CC}\
 ${env_var.CLAUDE_TASK_GSD}\
 """
 
 [fill]
-symbol = ""
+symbol = " "
 
 [directory]
 truncation_length = 2
@@ -33,6 +40,28 @@ format = "[$all_status]($style)"
 [env_var.CLAUDE_MODEL]
 variable = "CLAUDE_MODEL"
 format = "[$env_value](bold #CC785C)"
+
+# Reasoning effort — only one of these will be set at a time, hidden when the model has none
+# cool → hot: low cyan, medium green, high yellow, xhigh orange, max red
+[env_var.CLAUDE_EFFORT_LOW]
+variable = "CLAUDE_EFFORT_LOW"
+format = "[ · $env_value](cyan)"
+
+[env_var.CLAUDE_EFFORT_MEDIUM]
+variable = "CLAUDE_EFFORT_MEDIUM"
+format = "[ · $env_value](green)"
+
+[env_var.CLAUDE_EFFORT_HIGH]
+variable = "CLAUDE_EFFORT_HIGH"
+format = "[ · $env_value](yellow)"
+
+[env_var.CLAUDE_EFFORT_XHIGH]
+variable = "CLAUDE_EFFORT_XHIGH"
+format = "[ · $env_value](#FF8700)"
+
+[env_var.CLAUDE_EFFORT_MAX]
+variable = "CLAUDE_EFFORT_MAX"
+format = "[ · $env_value](bold red)"
 
 # Context % — only one of these will be set at a time
 # 0-39%: green, 40-59%: yellow, 60%+: red
@@ -52,6 +81,11 @@ format = "[$env_value](bold red)"
 [env_var.CLAUDE_TOKENS]
 variable = "CLAUDE_TOKENS"
 format = "[ • $env_value](dimmed white)"
+
+# Plan usage, right-aligned by $fill: 5-hour window with its reset time, weekly window with its reset day and time
+[env_var.CLAUDE_LIMITS]
+variable = "CLAUDE_LIMITS"
+format = "[$env_value](dimmed white)"
 
 # Claude Code in-session task — orange to match Claude's brand color
 [env_var.CLAUDE_TASK_CC]
