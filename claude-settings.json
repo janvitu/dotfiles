@@ -4,7 +4,8 @@
   },
   "attribution": {
     "commit": "",
-    "pr": ""
+    "pr": "",
+    "sessionUrl": false
   },
   "permissions": {
     "deny": [
@@ -32,7 +33,9 @@
       "Bash(git push *master*)",
       "Bash(gh pr create*)"
     ],
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true
   },
   "hooks": {
     "PreToolUse": [
