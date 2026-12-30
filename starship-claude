@@ -10,7 +10,6 @@
 # - `CLAUDE_MODEL_NERD` - Model with version (e.g., "󱚦 opus 4.5")
 # - `CLAUDE_CONTEXT` - Context window usage percentage (left-padded, e.g., "15%")
 # - `CLAUDE_COST` - Formatted session cost (e.g., "$0.71")
-# - `CLAUDE_SUMMARY` - Session summary extracted from transcript
 # - `CLAUDE_STAR` - Star character for prompt decoration
 #
 # Raw values (direct from JSON):
@@ -300,43 +299,6 @@ if command -v jq >/dev/null 2>&1 && [ -n "$payload" ]; then
   fi
   if [ -n "$limits" ]; then
     export CLAUDE_LIMITS="$limits"
-  fi
-
-  #
-  # Session summary from transcript JSONL file
-  #
-  export CLAUDE_SUMMARY=""
-  transcript_path="${values[0]:-}"
-  if [ -n "$transcript_path" ] && [ -f "$transcript_path" ]; then
-    summary="$(jq -rs '[.[] | select(.type == "summary")] | last | .summary // empty' "$transcript_path")"
-    if [ -n "$summary" ]; then
-      # Sanitize: replace newlines with spaces, collapse whitespace, trim
-      summary="${summary//$'\n'/ }" # newlines to spaces
-      summary="${summary//  / }"    # collapse double spaces (basic)
-      summary="${summary# }"        # trim leading
-      summary="${summary% }"        # trim trailing
-      export CLAUDE_SUMMARY="$summary"
-    fi
-  fi
-
-  #
-  # Current task: Claude Code in-progress task
-  #
-  unset CLAUDE_TASK_CC
-
-  # Claude Code in-session task
-  if [ -n "${CLAUDE_SESSION_ID:-}" ]; then
-    claude_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-    todos_dir="$claude_dir/todos"
-    if [ -d "$todos_dir" ]; then
-      todo_file="$(ls -t "$todos_dir/${CLAUDE_SESSION_ID}-agent-"*.json 2>/dev/null | head -1 || true)"
-      if [ -n "$todo_file" ] && [ -f "$todo_file" ]; then
-        current_task="$(jq -r '[.[] | select(.status == "in_progress")] | first | .activeForm // empty' "$todo_file" 2>/dev/null || true)"
-        if [ -n "$current_task" ]; then
-          export CLAUDE_TASK_CC="$current_task"
-        fi
-      fi
-    fi
   fi
 
   #

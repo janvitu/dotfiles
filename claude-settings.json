@@ -20,7 +20,9 @@
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.config/gcloud/**)",
-      "Read(~/.gnupg/**)"
+      "Read(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)"
     ],
     "ask": [
       "Edit(~/.claude/settings.json)",
@@ -40,7 +42,8 @@
           {
             "type": "command",
             "command": "~/.dotfiles/claude-hooks/block-secrets.sh",
-            "timeout": 5
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       }
@@ -95,14 +98,6 @@
         "/**/*.pfx",
         "/**/.kamal/secrets*",
         "~/.ssh"
-      ]
-    },
-    "credentials": {
-      "envVars": [
-        {
-          "name": "CLOUDSDK_PROXY_PASSWORD",
-          "mode": "deny"
-        }
       ]
     }
   },

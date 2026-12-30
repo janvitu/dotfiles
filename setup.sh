@@ -1,71 +1,31 @@
 #!/bin/bash
+# Sets up a Mac from this repo, see readme.md. Safe to run again.
 set -euo pipefail
+cd ~/.dotfiles # .zshrc and claude-settings.json rely on this path
 
-# Resolve the directory this script lives in (the dotfiles repo).
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HOME_DIR="$HOME"
-ZSH_CUSTOM="$HOME_DIR/.oh-my-zsh/custom"
+link() { # <file in repo> <target>; a real file at the target is renamed, not overwritten
+	[[ ! -e $2 || -L $2 ]] || mv -v "$2" "$2.bak.$(date +%s)"
+	ln -sfn "$PWD/$1" "$2"
+}
+clone() { # <GitHub repo> <target>
+	[[ -d $2 ]] || git clone --depth 1 "https://github.com/$1" "$2"
+}
 
-# NOTE: .zshrc references $HOME/.dotfiles/starship.toml directly, so this
-# repo must be cloned to ~/.dotfiles for the starship prompt to resolve.
-if [[ "$DOTFILES_DIR" != "$HOME_DIR/.dotfiles" ]]; then
-	echo "WARNING: repo is at $DOTFILES_DIR, but .zshrc expects ~/.dotfiles."
-	echo "         Clone/move it to ~/.dotfiles for starship to work."
-fi
+brew=/opt/homebrew/bin/brew
+[[ -x $brew ]] || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+HOMEBREW_NO_INSTALL_UPGRADE=1 $brew install --adopt starship pyenv nvm lazygit neovim font-meslo-for-powerlevel10k
 
-# Detect OS
-case "$(uname -s)" in
-	Linux*)   machine="Linux";;
-	Darwin*)  machine="Mac";;
-	*)        machine="Unknown";;
-esac
-
-# Install zsh + oh-my-zsh if missing
-if [[ ! -d "$HOME_DIR/.oh-my-zsh" ]]; then
-	if [[ "$machine" == "Mac" ]]; then
-		brew install zsh zsh-completions
-	elif [[ "$machine" == "Linux" ]]; then
-		sudo apt-get install -y zsh
-	fi
-	sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)" "" --unattended
-fi
-
-# Install custom plugins if missing
-if [[ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]]; then
-	git clone https://github.com/zsh-users/zsh-autosuggestions.git "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-fi
-if [[ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]]; then
-	git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
-fi
-
-# Install CLI tools used by .zshrc (starship prompt, pyenv)
-if [[ "$machine" == "Mac" ]]; then
-	command -v starship >/dev/null || brew install starship
-	command -v pyenv    >/dev/null || brew install pyenv
-elif [[ "$machine" == "Linux" ]]; then
-	command -v starship >/dev/null || sh -c "$(curl -fsSL https://starship.rs/install.sh)" -- --yes
-	command -v pyenv    >/dev/null || curl -fsSL https://pyenv.run | bash
-fi
-
-# Symlink shell dotfiles into $HOME (overwrite existing)
-for f in .zshrc .zprofile .bashrc; do
-	ln -sf "$DOTFILES_DIR/$f" "$HOME_DIR/$f"
-	echo "linked ~/$f"
+clone ohmyzsh/ohmyzsh ~/.oh-my-zsh
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+	clone zsh-users/$plugin ~/.oh-my-zsh/custom/plugins/$plugin
 done
 
-# Claude Code settings + starship statusline
-mkdir -p "$HOME_DIR/.claude"
-# Never replace existing Claude settings: the live file is newer than the repo copy.
-if [[ -e "$HOME_DIR/.claude/settings.json" ]]; then
-	echo "kept existing ~/.claude/settings.json"
-else
-	ln -sf "$DOTFILES_DIR/claude-settings.json" "$HOME_DIR/.claude/settings.json"
-	echo "linked ~/.claude/settings.json"
-fi
-ln -sf "$DOTFILES_DIR/starship-claude.toml" "$HOME_DIR/.claude/starship.toml"
-echo "linked ~/.claude/starship.toml"
-ln -sf "$DOTFILES_DIR/claude-global.md" "$HOME_DIR/.claude/CLAUDE.md"
-echo "linked ~/.claude/CLAUDE.md"
-chmod +x "$DOTFILES_DIR/starship-claude" "$DOTFILES_DIR/claude-hooks/block-secrets.sh"
+# Links come last, so a failed install leaves the current shell setup alone.
+mkdir -p ~/.claude ~/.nvm
+link .zprofile ~/.zprofile
+link .zshrc ~/.zshrc
+link claude-settings.json ~/.claude/settings.json
+link claude-global.md ~/.claude/CLAUDE.md
+link starship-claude.toml ~/.claude/starship.toml
 
-echo "Done. Restart your shell or run: source ~/.zshrc"
+echo "Done. Open a new terminal."

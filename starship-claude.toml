@@ -20,7 +20,6 @@ ${env_var.CLAUDE_CONTEXT_DANGER}\
 ${env_var.CLAUDE_TOKENS}\
 $fill\
 ${env_var.CLAUDE_LIMITS}\
-${env_var.CLAUDE_TASK_CC}\
 """
 
 [fill]
@@ -85,8 +84,3 @@ format = "[ • $env_value](dimmed white)"
 [env_var.CLAUDE_LIMITS]
 variable = "CLAUDE_LIMITS"
 format = "[$env_value](dimmed white)"
-
-# Claude Code in-session task — orange to match Claude's brand color
-[env_var.CLAUDE_TASK_CC]
-variable = "CLAUDE_TASK_CC"
-format = "\n[✦ $env_value](#CC785C italic)"

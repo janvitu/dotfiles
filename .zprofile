@@ -1,13 +1,12 @@
-# The following lines were added by Docker Desktop to add commands to your PATH.
-export PATH="$PATH:/Users/janvitu/.docker/bin"
-# End of Docker Desktop section.
-
+# PATH lives only here. .zshrc loads this file for non-login shells too.
+typeset -U path
 eval "$(/opt/homebrew/bin/brew shellenv)"
-FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
-
-# Added by Obsidian
-export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
-
-
-# Added by Antigravity CLI installer
-export PATH="/Users/janvitu/.local/bin:$PATH"
+export PNPM_HOME=~/Library/pnpm
+path=(
+	~/.local/bin
+	$PNPM_HOME
+	~/.nvm/versions/node/v*/bin(Nn[-1]) # newest installed Node, same as `nvm alias default node`
+	~/.pyenv/shims
+	$path
+	/Applications/Obsidian.app/Contents/MacOS
+)

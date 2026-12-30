@@ -1,17 +1,12 @@
 #!/bin/bash
-# Claude Code PreToolUse hook: blocks MCP tools and WebFetch whose input
-# references a secret file (.env, private keys, ~/.ssh). These tools run
-# outside the sandbox and ignore Read deny rules, so they need this guard.
-# Exit code 2 blocks the call and shows stderr to Claude.
+# Claude Code PreToolUse hook: blocks MCP tools and WebFetch whose input mentions
+# a secret file. These tools run outside the sandbox and ignore Read deny rules.
+# Exit code 2 blocks the call. Broken input or a missing jq fails the test, so it blocks too.
 
-input="$(cat)"
-tool="$(jq -r '.tool_name // ""' <<<"$input")"
-args="$(jq -c '.tool_input // {}' <<<"$input")"
+pattern='\.(env|key|p12|pfx|ssh|gnupg|netrc|npmrc)(?![a-z0-9_])|\B\.aws\b|key\.pem|privkey|id_(rsa|ecdsa|ed25519)|\.kamal/secrets|config/gcloud|\.claude/\.credentials'
 
-pattern='\.env([^A-Za-z0-9_]|$)|\.env\.[A-Za-z0-9_]|\.(key|p12|pfx)([^A-Za-z0-9_]|$)|key\.pem|privkey|\.ssh(/|$|[^A-Za-z0-9_])|\.kamal/secrets'
-
-if grep -Eiq -- "$pattern" <<<"$args"; then
-	echo "Blocked: $tool input references a secret file (.env, private key or ~/.ssh). Reading secrets is not allowed." >&2
+# process.env and import.meta.env are JavaScript, not files.
+jq -e --arg p "$pattern" '.tool_input // error | tostring | gsub("\\b(process|import\\.meta)\\.env(?=[.\\[])"; "") | test($p; "i") | not' >/dev/null || {
+	echo "Blocked: the input mentions a secret file (.env, private key, ~/.ssh, ~/.aws, ...) or could not be checked." >&2
 	exit 2
-fi
-exit 0
+}
