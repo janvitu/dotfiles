@@ -21,7 +21,6 @@ ${env_var.CLAUDE_TOKENS}\
 $fill\
 ${env_var.CLAUDE_LIMITS}\
 ${env_var.CLAUDE_TASK_CC}\
-${env_var.CLAUDE_TASK_GSD}\
 """
 
 [fill]
@@ -91,9 +90,3 @@ format = "[$env_value](dimmed white)"
 [env_var.CLAUDE_TASK_CC]
 variable = "CLAUDE_TASK_CC"
 format = "\n[✦ $env_value](#CC785C italic)"
-
-# GSD pending todo — cyan to distinguish from Claude task
-[env_var.CLAUDE_TASK_GSD]
-variable = "CLAUDE_TASK_GSD"
-format = "\n[◈ $env_value](cyan italic)"
-

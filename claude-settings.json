@@ -1,65 +1,70 @@
 {
   "env": {
-    "DISABLE_PROMPT_CACHING": "false",
-    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "true",
-    "CLAUDE_CODE_DISABLE_BACKGROUND_TASTS": "true"
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "true"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
   },
   "permissions": {
-    "allow": [
-      "WebSearch",
-      "Fetch",
-      "Read",
-      "Bash(ls:*)",
-      "Bash(cat:*)",
-      "Bash(grep:*)",
-      "Bash(find:*)",
-      "Bash(head:*)",
-      "Bash(tail:*)",
-      "Bash(wc:*)",
-      "Bash(du:*)",
-      "Bash(file:*)",
-      "Bash(stat:*)",
-      "mcp__claude_ai_Atlassian__getJiraIssue",
-      "mcp__claude_ai_Atlassian__getAccessibleAtlassianResources",
-      "mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql",
-      "mcp__claude_ai_Atlassian__getVisibleJiraProjects",
-      "WebFetch(domain:github.com)",
-      "WebFetch(domain:raw.githubusercontent.com)",
-      "mcp__pencil"
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(**/*.key)",
+      "Read(**/*key.pem)",
+      "Read(**/*privkey*)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/.kamal/secrets*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.gnupg/**)"
     ],
-    "defaultMode": "default"
+    "ask": [
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.dotfiles/claude-settings.json)",
+      "Edit(~/.dotfiles/**)",
+      "Bash(git push *main*)",
+      "Bash(git push *master*)",
+      "Bash(gh pr create*)"
+    ],
+    "defaultMode": "auto"
   },
   "hooks": {
-    "SessionStart": [
+    "PreToolUse": [
       {
+        "matcher": "mcp__.*|WebFetch|ReadMcpResourceTool",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/Users/janvitu/.claude/hooks/gsd-check-update.js\""
+            "command": "~/.dotfiles/claude-hooks/block-secrets.sh",
+            "timeout": 5
           }
         ]
       }
     ],
-    "PostToolUse": [
+    "PreCompact": [
       {
-        "matcher": "Bash|Edit|Write|MultiEdit|Agent|Task",
+        "matcher": "auto",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/Users/janvitu/.claude/hooks/gsd-context-monitor.js\"",
+            "command": "bash ~/.dotfiles/claude-hooks/compact-handoff.sh || exit 1",
             "timeout": 10
           }
         ]
       }
     ],
-    "PreToolUse": [
+    "PostCompact": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "auto",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/Users/janvitu/.claude/hooks/gsd-prompt-guard.js\"",
-            "timeout": 5
+            "command": "bash ~/.dotfiles/claude-hooks/compact-handoff.sh",
+            "timeout": 10
           }
         ]
       }
@@ -71,57 +76,43 @@
     "padding": 0
   },
   "enabledPlugins": {
-    "claude-md-management@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
-    "document-skills@anthropic-agent-skills": true,
-    "pm-data-analytics@pm-skills": false,
-    "pm-execution@pm-skills": false,
-    "pm-go-to-market@pm-skills": false,
-    "pm-market-research@pm-skills": false,
-    "pm-marketing-growth@pm-skills": false,
-    "pm-product-discovery@pm-skills": false,
-    "pm-product-strategy@pm-skills": false,
-    "pm-toolkit@pm-skills": false,
-    "context7@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": false,
-    "code-simplifier@claude-plugins-official": false,
-    "frontend-design@claude-plugins-official": true,
-    "atlassian@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true
+    "claude-md-management@anthropic-plugin-directory": true
   },
-  "extraKnownMarketplaces": {
-    "pm-skills": {
-      "source": {
-        "source": "github",
-        "repo": "phuryn/pm-skills"
-      },
-      "autoUpdate": true
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": false,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyRead": [
+        "/**/.env",
+        "/**/.env.*",
+        "/**/*.env",
+        "/**/*.key",
+        "/**/*key.pem",
+        "/**/*privkey*",
+        "/**/*.p12",
+        "/**/*.pfx",
+        "/**/.kamal/secrets*",
+        "~/.ssh"
+      ]
     },
-    "anthropic-agent-skills": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/skills"
-      }
-    },
-    "impeccable": {
-      "source": {
-        "source": "github",
-        "repo": "pbakaus/impeccable"
-      },
-      "autoUpdate": true
-    },
-    "superpowers-marketplace": {
-      "source": {
-        "source": "github",
-        "repo": "obra/superpowers-marketplace"
-      }
-    },
-    "superpowers-dev": {
-      "source": {
-        "source": "git",
-        "url": "https://github.com/obra/superpowers.git"
-      }
+    "credentials": {
+      "envVars": [
+        {
+          "name": "CLOUDSDK_PROXY_PASSWORD",
+          "mode": "deny"
+        }
+      ]
     }
   },
-  "effortLevel": "high"
+  "modelSettings": {
+    "claude-opus-5-6": {
+      "autoCompactWindow": 700000
+    }
+  },
+  "autoCompactWindow": 700000,
+  "autoMemoryEnabled": false,
+  "theme": "auto",
+  "agentPushNotifEnabled": true
 }

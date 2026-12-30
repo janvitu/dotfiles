@@ -55,10 +55,17 @@ done
 
 # Claude Code settings + starship statusline
 mkdir -p "$HOME_DIR/.claude"
-ln -sf "$DOTFILES_DIR/claude-settings.json" "$HOME_DIR/.claude/settings.json"
-echo "linked ~/.claude/settings.json"
+# Never replace existing Claude settings: the live file is newer than the repo copy.
+if [[ -e "$HOME_DIR/.claude/settings.json" ]]; then
+	echo "kept existing ~/.claude/settings.json"
+else
+	ln -sf "$DOTFILES_DIR/claude-settings.json" "$HOME_DIR/.claude/settings.json"
+	echo "linked ~/.claude/settings.json"
+fi
 ln -sf "$DOTFILES_DIR/starship-claude.toml" "$HOME_DIR/.claude/starship.toml"
 echo "linked ~/.claude/starship.toml"
-chmod +x "$DOTFILES_DIR/starship-claude"
+ln -sf "$DOTFILES_DIR/claude-global.md" "$HOME_DIR/.claude/CLAUDE.md"
+echo "linked ~/.claude/CLAUDE.md"
+chmod +x "$DOTFILES_DIR/starship-claude" "$DOTFILES_DIR/claude-hooks/block-secrets.sh"
 
 echo "Done. Restart your shell or run: source ~/.zshrc"
