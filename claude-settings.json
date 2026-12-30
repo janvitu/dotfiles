@@ -107,6 +107,7 @@
     }
   },
   "autoCompactWindow": 700000,
+  "idleCompaction": false,
   "autoMemoryEnabled": false,
   "theme": "auto",
   "agentPushNotifEnabled": true
